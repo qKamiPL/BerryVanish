@@ -1,28 +1,32 @@
 settings:
-  # Czy gracz na vanishu moze podnosic przedmioty?
+  # Czy gracz na vanishu może podnosić przedmioty?
   block-item-pickup: true
-  # Czy gracz na vanishu moze wyrzucac przedmioty?
+  # Czy gracz na vanishu może wyrzucać przedmioty?
   block-item-drop: true
-  # Czy gracz na vanishu moze niszczyc/stawiac bloki i uzywac interakcji?
+  # Czy gracz na vanishu może używać interakcji (np. drzwi, przyciski)?
   block-interactions: true
-  # Czy gracz na vanishu moze zadawac obrazenia?
+  # Czy gracz na vanishu może niszczyć bloki? Opcja dostępna również w /vanish gui.
+  block-block-break: true
+  # Czy gracz na vanishu może stawiać bloki? Opcja dostępna również w /vanish gui.
+  block-block-place: true
+  # Czy gracz na vanishu może zadawać obrażenia?
   block-damage: true
-  # Czy gracz na vanishu moze pisac na czacie?
+  # Czy gracz na vanishu może pisać na czacie?
   allow-chat: true
 
 messages:
   prefix: '&8[&bVanish&8] &7'
-  enabled: '&aVanish zostal wlaczony.'
-  disabled: '&cVanish zostal wylaczony.'
-  enabled-other: '&aWlaczyles vanish graczowi &f{player}&a.'
-  disabled-other: '&cWylaczyles vanish graczowi &f{player}&c.'
-  target-enabled: '&aAdministrator wlaczyl Ci vanish.'
-  target-disabled: '&cAdministrator wylaczyl Ci vanish.'
-  no-permission: '&cNie masz uprawnien do tej komendy.'
-  players-only: '&cTej komendy moze uzyc tylko gracz.'
+  enabled: '&aVanish został włączony.'
+  disabled: '&cVanish został wyłączony.'
+  enabled-other: '&aWłączyłeś vanish graczowi &f{player}&a.'
+  disabled-other: '&cWyłączyłeś vanish graczowi &f{player}&c.'
+  target-enabled: '&aAdministrator włączył Ci vanish.'
+  target-disabled: '&cAdministrator wyłączył Ci vanish.'
+  no-permission: '&cNie masz uprawnień do tej komendy.'
+  players-only: '&cTej komendy może użyć tylko gracz.'
   player-not-found: '&cNie znaleziono gracza &f{player}&c.'
-  usage: '&7Uzycie: &f/vanish [on|off|list|reload|gracz]'
+  usage: '&7Użycie: &f/vanish [on|off|gui|list|reload|gracz]'
   list-empty: '&7Aktualnie nikt nie jest na vanishu.'
   list-header: '&bGracze na vanishu: &f{players}'
-  reloaded: '&aKonfiguracja zostala przeladowana.'
-  blocked-action: '&cNie mozesz tego robic podczas vanishu.'
+  reloaded: '&aKonfiguracja została przeładowana.'
+  blocked-action: '&cNie możesz tego robić podczas vanishu.'
