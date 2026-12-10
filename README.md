@@ -1,42 +1,46 @@
 # BerryVanish 1.0.0
 
-Plugin typu vanish dla **Paper 1.21.11**. To autorski plugin inspirowany typowymi funkcjami serwerow SMP; nie jest kopia prywatnego kodu BananSMP.
+Plugin typu vanish dla **Paper 1.21.11**. To autorski plugin inspirowany typowymi funkcjami serwerów SMP; nie jest kopią prywatnego kodu BananSMP.
 
 ## Funkcje
 
-- `/vanish` lub `/v` — wlacza/wylacza vanish graczowi.
-- `/vanish on` i `/vanish off` — reczne wlaczanie/wylaczanie.
-- `/vanish <nick>` — przelacza vanish innemu graczowi.
-- `/vanish list` — pokazuje osobe/osoby na vanishu.
-- `/vanish reload` — przeladowuje `config.yml`.
-- Gracze bez `berryvanish.see` nie widza ukrytej osoby ani na swiecie, ani na liscie TAB.
-- Osoby z `berryvanish.see` nadal widza administratora na vanishu.
-- Nowi gracze dolaczajacy do serwera rowniez nie widza osob na vanishu.
-- Uprawnienie `berryvanish.join` pozwala administratorowi automatycznie dolaczac na vanishu bez komunikatu wejscia.
-- Ciche wyjscie z serwera, blokowanie podnoszenia/wyrzucania itemow, interakcji i zadawania obrazen (ustawienia mozna zmienic w configu).
-- Wiadomosci i ustawienia sa konfigurowalne.
+- `/vanish` lub `/v` — włącza/wyłącza vanish graczowi.
+- `/vanish on` i `/vanish off` — ręczne włączanie/wyłączanie.
+- `/vanish gui` — otwiera menu ustawień.
+- GUI pozwala niezależnie włączać/wyłączać podnoszenie przedmiotów, niszczenie bloków i stawianie bloków podczas vanish.
+- Zmiany w GUI zapisują się automatycznie do `plugins/BerryVanish/config.yml`.
+- `/vanish <nick>` — przełącza vanish innemu graczowi.
+- `/vanish list` — pokazuje osoby na vanishu.
+- `/vanish reload` — przeładowuje `config.yml`.
+- Gracze bez `berryvanish.see` nie widzą ukrytej osoby ani na świecie, ani na liście TAB.
+- Osoby z `berryvanish.see` nadal widzą administratora na vanishu.
+- Nowi gracze dołączający do serwera również nie widzą osób na vanishu.
+- Uprawnienie `berryvanish.join` pozwala administratorowi automatycznie dołączać na vanishu bez komunikatu wejścia.
+- Ciche wyjście z serwera, blokowanie wyrzucania itemów, interakcji i zadawania obrażeń (ustawienia można zmienić w configu).
+- Wiadomości i ustawienia są konfigurowalne.
 
 ## Uprawnienia
 
-| Uprawnienie | Domyslnie | Opis |
+| Uprawnienie | Domyślnie | Opis |
 |---|---|---|
-| `berryvanish.use` | OP | Uzywanie vanish na sobie |
-| `berryvanish.see` | OP | Widzenie osob na vanishu i `/vanish list` |
-| `berryvanish.others` | OP | Przelaczanie vanish innym graczom |
+| `berryvanish.use` | OP | Używanie vanish na sobie |
+| `berryvanish.see` | OP | Widzenie osób na vanishu i `/vanish list` |
+| `berryvanish.others` | OP | Przełączanie vanish innym graczom |
+| `berryvanish.gui` | OP | Otwieranie i edytowanie ustawień w GUI |
 | `berryvanish.reload` | OP | `/vanish reload` |
-| `berryvanish.join` | false | Automatyczny vanish po dolaczeniu |
+| `berryvanish.join` | false | Automatyczny vanish po dołączeniu |
 
 ## Budowanie pliku JAR
 
-Projekt buduje sie automatycznie przez GitHub Actions. Po dodaniu projektu do repozytorium GitHub otworz zakladke **Actions**, wybierz workflow **Build BerryVanish**, a po udanym buildzie pobierz artifact `BerryVanish-1.0.0`.
+Projekt buduje się automatycznie przez GitHub Actions. Po udanym buildzie pobierz artifact `BerryVanish-1.0.0` z zakładki **Actions**.
 
 Gotowy plik znajdziesz lokalnie w `target/BerryVanish-1.0.0.jar`.
 
 ## Instalacja
 
-1. Wylacz serwer Paper 1.21.11.
+1. Wyłącz serwer Paper 1.21.11.
 2. Wgraj `BerryVanish-1.0.0.jar` do folderu `plugins`.
 3. Uruchom serwer.
-4. Edytuj `plugins/BerryVanish/config.yml` wedlug potrzeb.
+4. Użyj `/vanish gui`, aby otworzyć ustawienia.
 
 Nie wrzucaj ZIP-a projektu do folderu `plugins` — serwer potrzebuje pliku JAR.
