@@ -3,6 +3,7 @@ package pl.berrysmp.berryvanish;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -17,11 +18,17 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.projectiles.ProjectileSource;
 
@@ -34,6 +41,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 public final class BerryVanishPlugin extends JavaPlugin implements Listener, CommandExecutor, TabCompleter {
+
+    private static final String GUI_PERMISSION = "berryvanish.gui";
 
     private final Set<UUID> vanishedPlayers = ConcurrentHashMap.newKeySet();
     private volatile boolean allowVanishedChat = true;
@@ -52,12 +61,12 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
 
         getCommand("vanish").setExecutor(this);
         getCommand("vanish").setTabCompleter(this);
-        getLogger().info("BerryVanish zostal wlaczony.");
+        getLogger().info("BerryVanish został włączony.");
     }
 
     @Override
     public void onDisable() {
-        // Przy wylaczaniu pluginu przywroc widocznosc ustawiona przez ten plugin.
+        // Przy wyłączaniu pluginu przywróć widoczność ustawioną przez ten plugin.
         for (Player viewer : Bukkit.getOnlinePlayers()) {
             for (Player target : Bukkit.getOnlinePlayers()) {
                 if (!viewer.getUniqueId().equals(target.getUniqueId())) {
@@ -81,6 +90,16 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
         }
 
         String first = args[0].toLowerCase();
+
+        if (first.equals("gui") || first.equals("settings")) {
+            if (!(sender instanceof Player player)) {
+                send(sender, "players-only");
+                return true;
+            }
+            if (!hasPermission(sender, GUI_PERMISSION)) return true;
+            openSettingsGui(player);
+            return true;
+        }
 
         if (first.equals("on") || first.equals("off")) {
             if (!(sender instanceof Player player)) {
@@ -142,6 +161,7 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
             suggestions.add("on");
             suggestions.add("off");
         }
+        if (sender.hasPermission(GUI_PERMISSION)) suggestions.add("gui");
         if (sender.hasPermission("berryvanish.see")) suggestions.add("list");
         if (sender.hasPermission("berryvanish.reload")) suggestions.add("reload");
         if (sender.hasPermission("berryvanish.others")) {
@@ -187,17 +207,112 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
         }
     }
 
+    private void openSettingsGui(Player player) {
+        SettingsMenuHolder holder = new SettingsMenuHolder();
+        Inventory inventory = Bukkit.createInventory(holder, 27,
+                color("&8BerryVanish &7» &fUstawienia"));
+        holder.setInventory(inventory);
+
+        ItemStack filler = createMenuItem(Material.GRAY_STAINED_GLASS_PANE, " ", List.of());
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            inventory.setItem(slot, filler.clone());
+        }
+
+        inventory.setItem(4, createMenuItem(
+                Material.BOOK,
+                "&bUstawienia Vanisha",
+                List.of("&7Kliknij przełącznik, aby zmienić opcję.",
+                        "&7Zmiany zapisują się automatycznie.")));
+
+        boolean pickupAllowed = !getConfig().getBoolean("settings.block-item-pickup", true);
+        boolean breakAllowed = !getConfig().getBoolean(
+                "settings.block-block-break",
+                getConfig().getBoolean("settings.block-interactions", true));
+        boolean placeAllowed = !getConfig().getBoolean(
+                "settings.block-block-place",
+                getConfig().getBoolean("settings.block-interactions", true));
+
+        inventory.setItem(10, createToggleItem(
+                Material.HOPPER, "&fPodnoszenie itemów", pickupAllowed));
+        inventory.setItem(13, createToggleItem(
+                Material.DIAMOND_PICKAXE, "&fNiszczenie bloków", breakAllowed));
+        inventory.setItem(16, createToggleItem(
+                Material.OAK_PLANKS, "&fStawianie bloków", placeAllowed));
+        inventory.setItem(22, createMenuItem(
+                Material.BARRIER, "&cZamknij", List.of("&7Kliknij, aby zamknąć menu.")));
+
+        player.openInventory(inventory);
+    }
+
+    private ItemStack createToggleItem(Material material, String displayName, boolean allowed) {
+        String status = allowed ? "&aDOZWOLONE" : "&cZABLOKOWANE";
+        return createMenuItem(material, displayName,
+                List.of("&7Aktualny status: " + status, "", "&eKliknij, aby przełączyć."));
+    }
+
+    private ItemStack createMenuItem(Material material, String displayName, List<String> lore) {
+        ItemStack item = new ItemStack(material);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setDisplayName(color(displayName));
+            meta.setLore(lore.stream().map(this::color).toList());
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    private void toggleSetting(Player player, String path, boolean fallbackBlocked) {
+        boolean currentlyBlocked = getConfig().getBoolean(path, fallbackBlocked);
+        getConfig().set(path, !currentlyBlocked);
+        saveConfig();
+        openSettingsGui(player);
+    }
+
+    @EventHandler
+    public void onSettingsGuiClick(InventoryClickEvent event) {
+        if (!(event.getView().getTopInventory().getHolder() instanceof SettingsMenuHolder)) return;
+
+        event.setCancelled(true);
+        if (!(event.getWhoClicked() instanceof Player player)) return;
+        if (event.getClickedInventory() != event.getView().getTopInventory()) return;
+
+        if (!player.hasPermission(GUI_PERMISSION)) {
+            player.closeInventory();
+            send(player, "no-permission");
+            return;
+        }
+
+        switch (event.getRawSlot()) {
+            case 10 -> toggleSetting(player, "settings.block-item-pickup", true);
+            case 13 -> toggleSetting(player, "settings.block-block-break",
+                    getConfig().getBoolean("settings.block-interactions", true));
+            case 16 -> toggleSetting(player, "settings.block-block-place",
+                    getConfig().getBoolean("settings.block-interactions", true));
+            case 22 -> player.closeInventory();
+            default -> {
+                // Pozostałe sloty są tylko dekoracją menu.
+            }
+        }
+    }
+
+    @EventHandler
+    public void onSettingsGuiDrag(InventoryDragEvent event) {
+        if (event.getView().getTopInventory().getHolder() instanceof SettingsMenuHolder) {
+            event.setCancelled(true);
+        }
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onJoin(PlayerJoinEvent event) {
         Player joining = event.getPlayer();
 
-        // Gracze z berryvanish.join automatycznie dolaczaja w trybie vanish.
+        // Gracze z berryvanish.join automatycznie dołączają w trybie vanish.
         if (joining.hasPermission("berryvanish.join")) {
             vanishedPlayers.add(joining.getUniqueId());
             event.setJoinMessage(null);
         }
 
-        // Ukryj osoby na vanishu takze przed graczami, ktorzy dopiero dolaczyli.
+        // Ukryj osoby na vanishu także przed graczami, którzy dopiero dołączyli.
         Bukkit.getScheduler().runTask(this, () -> {
             if (!joining.isOnline()) return;
 
@@ -264,16 +379,20 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
 
     @EventHandler(ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {
-        if (isVanished(event.getPlayer())
-                && getConfig().getBoolean("settings.block-interactions", true)) {
+        boolean blocked = getConfig().getBoolean(
+                "settings.block-block-break",
+                getConfig().getBoolean("settings.block-interactions", true));
+        if (isVanished(event.getPlayer()) && blocked) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onBlockPlace(BlockPlaceEvent event) {
-        if (isVanished(event.getPlayer())
-                && getConfig().getBoolean("settings.block-interactions", true)) {
+        boolean blocked = getConfig().getBoolean(
+                "settings.block-block-place",
+                getConfig().getBoolean("settings.block-interactions", true));
+        if (isVanished(event.getPlayer()) && blocked) {
             event.setCancelled(true);
         }
     }
@@ -323,18 +442,31 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
 
     private void send(CommandSender sender, String key) {
         String prefix = color(getConfig().getString("messages.prefix", ""));
-        String message = color(getConfig().getString("messages." + key, "&cBrak wiadomosci: " + key));
+        String message = color(getConfig().getString("messages." + key, "&cBrak wiadomości: " + key));
         sender.sendMessage(prefix + message);
     }
 
     private void send(CommandSender sender, String key, String placeholder, String value) {
         String prefix = color(getConfig().getString("messages.prefix", ""));
-        String message = getConfig().getString("messages." + key, "&cBrak wiadomosci: " + key);
+        String message = getConfig().getString("messages." + key, "&cBrak wiadomości: " + key);
         message = message.replace(placeholder, value);
         sender.sendMessage(prefix + color(message));
     }
 
     private String color(String message) {
         return ChatColor.translateAlternateColorCodes('&', message == null ? "" : message);
+    }
+
+    private static final class SettingsMenuHolder implements InventoryHolder {
+        private Inventory inventory;
+
+        private void setInventory(Inventory inventory) {
+            this.inventory = inventory;
+        }
+
+        @Override
+        public Inventory getInventory() {
+            return inventory;
+        }
     }
 }
