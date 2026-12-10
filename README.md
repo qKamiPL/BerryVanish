@@ -1,4 +1,4 @@
-# BerryVanish 1.3.0
+# BerryVanish 1.4.0
 
 Plugin typu vanish dla **Paper 1.21.11**. To autorski plugin inspirowany typowymi funkcjami serwerów SMP; nie jest kopią prywatnego kodu BananSMP.
 
@@ -7,8 +7,8 @@ Plugin typu vanish dla **Paper 1.21.11**. To autorski plugin inspirowany typowym
 - `/vanish` lub `/v` — włącza/wyłącza vanish graczowi.
 - `/vanish on` i `/vanish off` — ręczne włączanie/wyłączanie.
 - `/vanish gui` — otwiera menu ustawień.
-- GUI pozwala niezależnie włączać/wyłączać podnoszenie przedmiotów, niszczenie bloków i stawianie bloków podczas vanish.
-- Każdy administrator ma własne ustawienia GUI przypisane do jego UUID. Zmiany działają natychmiast tylko dla niego — nie wpływają na innych administratorów i nie zapisują się do `config.yml`.
+- GUI pozwala niezależnie włączać/wyłączać podnoszenie i wyrzucanie przedmiotów, niszczenie i stawianie bloków oraz bicie innych graczy podczas vanish.
+- Każdy administrator ma własne ustawienia GUI przypisane do jego UUID: jeden może blokować podnoszenie, kopanie, stawianie, wyrzucanie lub bicie graczy, a inny może mieć inne opcje. Zmiany działają natychmiast tylko dla niego i nie zapisują się do `config.yml`.
 - Początkowe wartości są wczytywane z `config.yml`; `/vanish reload` ponownie wczytuje te wartości.
 - `/vanish <nick>` — przełącza vanish innemu graczowi.
 - `/vanish list` — pokazuje osoby na vanishu.
@@ -33,14 +33,14 @@ Plugin typu vanish dla **Paper 1.21.11**. To autorski plugin inspirowany typowym
 
 ## Budowanie pliku JAR
 
-Projekt buduje się automatycznie przez GitHub Actions. Po udanym buildzie pobierz artifact `BerryVanish-1.3.0` z zakładki **Actions**.
+Projekt buduje się automatycznie przez GitHub Actions. Po udanym buildzie pobierz artifact `BerryVanish-1.4.0` z zakładki **Actions**.
 
-Gotowy plik znajdziesz lokalnie w `target/BerryVanish-1.3.0.jar`.
+Gotowy plik znajdziesz lokalnie w `target/BerryVanish-1.4.0.jar`.
 
 ## Instalacja
 
 1. Wyłącz serwer Paper 1.21.11.
-2. Wgraj `BerryVanish-1.3.0.jar` do folderu `plugins`.
+2. Wgraj `BerryVanish-1.4.0.jar` do folderu `plugins`.
 3. Uruchom serwer.
 4. Użyj `/vanish gui`, aby otworzyć ustawienia.
 
