@@ -14,6 +14,7 @@ import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
@@ -363,10 +364,31 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
 
     @EventHandler(ignoreCancelled = true)
     public void onInteract(PlayerInteractEvent event) {
-        if (isVanished(event.getPlayer())
-                && getConfig().getBoolean("settings.block-interactions", true)) {
-            event.setCancelled(true);
+        Player player = event.getPlayer();
+        if (!isVanished(player)
+                || !getConfig().getBoolean("settings.block-interactions", true)) {
+            return;
         }
+
+        // Lewy klik nie może blokować kopania — tę czynność kontroluje osobny przełącznik GUI.
+        if (event.getAction() == Action.LEFT_CLICK_BLOCK
+                || event.getAction() == Action.LEFT_CLICK_AIR) {
+            return;
+        }
+
+        // Pozwól stawiać bloki, jeśli osobny przełącznik stawiania jest włączony.
+        if (event.getAction() == Action.RIGHT_CLICK_BLOCK
+                && event.getItem() != null
+                && event.getItem().getType().isBlock()) {
+            boolean placeBlocked = getConfig().getBoolean(
+                    "settings.block-block-place",
+                    getConfig().getBoolean("settings.block-interactions", true));
+            if (!placeBlocked) {
+                return;
+            }
+        }
+
+        event.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)
