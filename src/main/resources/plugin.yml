@@ -1,0 +1,30 @@
+name: BerryVanish
+version: 1.0.0
+main: pl.berrysmp.berryvanish.BerryVanishPlugin
+api-version: '1.21.11'
+author: BerrySMP
+description: Vanish plugin for Paper 1.21.11
+folia-supported: false
+
+commands:
+  vanish:
+    description: Wlacza lub wylacza vanish.
+    usage: /vanish [on|off|list|reload|gracz]
+    aliases: [v]
+
+permissions:
+  berryvanish.use:
+    description: Pozwala uzywac /vanish na sobie.
+    default: op
+  berryvanish.see:
+    description: Pozwala widziec graczy na vanishu oraz liste vanish.
+    default: op
+  berryvanish.others:
+    description: Pozwala wlaczac i wylaczac vanish innym graczom.
+    default: op
+  berryvanish.join:
+    description: Automatycznie wlacza vanish po dolaczeniu na serwer.
+    default: false
+  berryvanish.reload:
+    description: Pozwala przeladowac konfiguracje pluginu.
+    default: op
