@@ -8,23 +8,26 @@ folia-supported: false
 
 commands:
   vanish:
-    description: Wlacza lub wylacza vanish.
-    usage: /vanish [on|off|list|reload|gracz]
+    description: Włącza lub wyłącza vanish.
+    usage: /vanish [on|off|gui|list|reload|gracz]
     aliases: [v]
 
 permissions:
   berryvanish.use:
-    description: Pozwala uzywac /vanish na sobie.
+    description: Pozwala używać /vanish na sobie.
     default: op
   berryvanish.see:
-    description: Pozwala widziec graczy na vanishu oraz liste vanish.
+    description: Pozwala widzieć graczy na vanishu oraz listę vanish.
     default: op
   berryvanish.others:
-    description: Pozwala wlaczac i wylaczac vanish innym graczom.
+    description: Pozwala włączać i wyłączać vanish innym graczom.
+    default: op
+  berryvanish.gui:
+    description: Pozwala otwierać i zmieniać ustawienia w GUI BerryVanish.
     default: op
   berryvanish.join:
-    description: Automatycznie wlacza vanish po dolaczeniu na serwer.
+    description: Automatycznie włącza vanish po dołączeniu na serwer.
     default: false
   berryvanish.reload:
-    description: Pozwala przeladowac konfiguracje pluginu.
+    description: Pozwala przeładować konfigurację pluginu.
     default: op
