@@ -6,7 +6,7 @@
 
     <groupId>pl.berrysmp</groupId>
     <artifactId>BerryVanish</artifactId>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
     <name>BerryVanish</name>
     <description>Lightweight vanish plugin for Paper 1.21.11</description>
 
@@ -32,7 +32,7 @@
     </dependencies>
 
     <build>
-        <finalName>BerryVanish-1.0.0</finalName>
+        <finalName>BerryVanish-1.1.0</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
