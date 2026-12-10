@@ -1,0 +1,28 @@
+settings:
+  # Czy gracz na vanishu moze podnosic przedmioty?
+  block-item-pickup: true
+  # Czy gracz na vanishu moze wyrzucac przedmioty?
+  block-item-drop: true
+  # Czy gracz na vanishu moze niszczyc/stawiac bloki i uzywac interakcji?
+  block-interactions: true
+  # Czy gracz na vanishu moze zadawac obrazenia?
+  block-damage: true
+  # Czy gracz na vanishu moze pisac na czacie?
+  allow-chat: true
+
+messages:
+  prefix: '&8[&bVanish&8] &7'
+  enabled: '&aVanish zostal wlaczony.'
+  disabled: '&cVanish zostal wylaczony.'
+  enabled-other: '&aWlaczyles vanish graczowi &f{player}&a.'
+  disabled-other: '&cWylaczyles vanish graczowi &f{player}&c.'
+  target-enabled: '&aAdministrator wlaczyl Ci vanish.'
+  target-disabled: '&cAdministrator wylaczyl Ci vanish.'
+  no-permission: '&cNie masz uprawnien do tej komendy.'
+  players-only: '&cTej komendy moze uzyc tylko gracz.'
+  player-not-found: '&cNie znaleziono gracza &f{player}&c.'
+  usage: '&7Uzycie: &f/vanish [on|off|list|reload|gracz]'
+  list-empty: '&7Aktualnie nikt nie jest na vanishu.'
+  list-header: '&bGracze na vanishu: &f{players}'
+  reloaded: '&aKonfiguracja zostala przeladowana.'
+  blocked-action: '&cNie mozesz tego robic podczas vanishu.'
