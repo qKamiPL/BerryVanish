@@ -48,6 +48,11 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
     private final Set<UUID> vanishedPlayers = ConcurrentHashMap.newKeySet();
     private volatile boolean allowVanishedChat = true;
 
+    // These are live runtime switches. GUI clicks never write them to config.yml.
+    private volatile boolean blockItemPickup = true;
+    private volatile boolean blockBlockBreak = true;
+    private volatile boolean blockBlockPlace = true;
+
     @Override
     public void onEnable() {
         saveDefaultConfig();
@@ -223,15 +228,12 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
                 Material.BOOK,
                 "&bUstawienia Vanisha",
                 List.of("&7Kliknij przełącznik, aby zmienić opcję.",
-                        "&7Zmiany zapisują się automatycznie.")));
+                        "&7Zmiany działają od razu w grze.",
+                        "&8Resetują się po restarcie pluginu.")));
 
-        boolean pickupAllowed = !getConfig().getBoolean("settings.block-item-pickup", true);
-        boolean breakAllowed = !getConfig().getBoolean(
-                "settings.block-block-break",
-                getConfig().getBoolean("settings.block-interactions", true));
-        boolean placeAllowed = !getConfig().getBoolean(
-                "settings.block-block-place",
-                getConfig().getBoolean("settings.block-interactions", true));
+        boolean pickupAllowed = !blockItemPickup;
+        boolean breakAllowed = !blockBlockBreak;
+        boolean placeAllowed = !blockBlockPlace;
 
         inventory.setItem(10, createToggleItem(
                 Material.HOPPER, "&fPodnoszenie itemów", pickupAllowed));
@@ -262,10 +264,17 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
         return item;
     }
 
-    private void toggleSetting(Player player, String path, boolean fallbackBlocked) {
-        boolean currentlyBlocked = getConfig().getBoolean(path, fallbackBlocked);
-        getConfig().set(path, !currentlyBlocked);
-        saveConfig();
+    private void toggleSetting(Player player, int slot) {
+        // Ustawienia są globalne dla serwera i zmieniają zachowanie natychmiast.
+        // Celowo nie używamy set() ani saveConfig(): GUI nie modyfikuje config.yml.
+        switch (slot) {
+            case 10 -> blockItemPickup = !blockItemPickup;
+            case 13 -> blockBlockBreak = !blockBlockBreak;
+            case 16 -> blockBlockPlace = !blockBlockPlace;
+            default -> {
+                return;
+            }
+        }
         openSettingsGui(player);
     }
 
@@ -284,11 +293,7 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
         }
 
         switch (event.getRawSlot()) {
-            case 10 -> toggleSetting(player, "settings.block-item-pickup", true);
-            case 13 -> toggleSetting(player, "settings.block-block-break",
-                    getConfig().getBoolean("settings.block-interactions", true));
-            case 16 -> toggleSetting(player, "settings.block-block-place",
-                    getConfig().getBoolean("settings.block-interactions", true));
+            case 10, 13, 16 -> toggleSetting(player, event.getRawSlot());
             case 22 -> player.closeInventory();
             default -> {
                 // Pozostałe sloty są tylko dekoracją menu.
@@ -348,7 +353,7 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
     @EventHandler(ignoreCancelled = true)
     public void onPickup(EntityPickupItemEvent event) {
         if (event.getEntity() instanceof Player player && isVanished(player)
-                && getConfig().getBoolean("settings.block-item-pickup", true)) {
+                && blockItemPickup) {
             event.setCancelled(true);
         }
     }
@@ -380,10 +385,7 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
         if (event.getAction() == Action.RIGHT_CLICK_BLOCK
                 && event.getItem() != null
                 && event.getItem().getType().isBlock()) {
-            boolean placeBlocked = getConfig().getBoolean(
-                    "settings.block-block-place",
-                    getConfig().getBoolean("settings.block-interactions", true));
-            if (!placeBlocked) {
+            if (!blockBlockPlace) {
                 return;
             }
         }
@@ -401,20 +403,14 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
 
     @EventHandler(ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {
-        boolean blocked = getConfig().getBoolean(
-                "settings.block-block-break",
-                getConfig().getBoolean("settings.block-interactions", true));
-        if (isVanished(event.getPlayer()) && blocked) {
+        if (isVanished(event.getPlayer()) && blockBlockBreak) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onBlockPlace(BlockPlaceEvent event) {
-        boolean blocked = getConfig().getBoolean(
-                "settings.block-block-place",
-                getConfig().getBoolean("settings.block-interactions", true));
-        if (isVanished(event.getPlayer()) && blocked) {
+        if (isVanished(event.getPlayer()) && blockBlockPlace) {
             event.setCancelled(true);
         }
     }
@@ -454,6 +450,13 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
 
     private void refreshCachedSettings() {
         allowVanishedChat = getConfig().getBoolean("settings.allow-chat", true);
+
+        // Values are loaded from config only when the plugin starts or /vanish reload is used.
+        // Changes made in the GUI are kept in memory and do not get saved to config.yml.
+        blockItemPickup = getConfig().getBoolean("settings.block-item-pickup", true);
+        boolean legacyBlockInteractions = getConfig().getBoolean("settings.block-interactions", true);
+        blockBlockBreak = getConfig().getBoolean("settings.block-block-break", legacyBlockInteractions);
+        blockBlockPlace = getConfig().getBoolean("settings.block-block-place", legacyBlockInteractions);
     }
 
     private boolean hasPermission(CommandSender sender, String permission) {
