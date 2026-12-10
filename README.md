@@ -1,4 +1,4 @@
-# BerryVanish 1.1.0
+# BerryVanish 1.2.0
 
 Plugin typu vanish dla **Paper 1.21.11**. To autorski plugin inspirowany typowymi funkcjami serwerów SMP; nie jest kopią prywatnego kodu BananSMP.
 
@@ -8,7 +8,8 @@ Plugin typu vanish dla **Paper 1.21.11**. To autorski plugin inspirowany typowym
 - `/vanish on` i `/vanish off` — ręczne włączanie/wyłączanie.
 - `/vanish gui` — otwiera menu ustawień.
 - GUI pozwala niezależnie włączać/wyłączać podnoszenie przedmiotów, niszczenie bloków i stawianie bloków podczas vanish.
-- Zmiany w GUI zapisują się automatycznie do `plugins/BerryVanish/config.yml`.
+- Zmiany w GUI działają natychmiast i są przechowywane tylko w pamięci pluginu (globalnie dla serwera); nie zapisują się do `config.yml` i resetują się po restarcie pluginu.
+- Początkowe wartości są wczytywane z `config.yml`; `/vanish reload` ponownie wczytuje te wartości.
 - `/vanish <nick>` — przełącza vanish innemu graczowi.
 - `/vanish list` — pokazuje osoby na vanishu.
 - `/vanish reload` — przeładowuje `config.yml`.
@@ -32,14 +33,14 @@ Plugin typu vanish dla **Paper 1.21.11**. To autorski plugin inspirowany typowym
 
 ## Budowanie pliku JAR
 
-Projekt buduje się automatycznie przez GitHub Actions. Po udanym buildzie pobierz artifact `BerryVanish-1.1.0` z zakładki **Actions**.
+Projekt buduje się automatycznie przez GitHub Actions. Po udanym buildzie pobierz artifact `BerryVanish-1.2.0` z zakładki **Actions**.
 
-Gotowy plik znajdziesz lokalnie w `target/BerryVanish-1.1.0.jar`.
+Gotowy plik znajdziesz lokalnie w `target/BerryVanish-1.2.0.jar`.
 
 ## Instalacja
 
 1. Wyłącz serwer Paper 1.21.11.
-2. Wgraj `BerryVanish-1.1.0.jar` do folderu `plugins`.
+2. Wgraj `BerryVanish-1.2.0.jar` do folderu `plugins`.
 3. Uruchom serwer.
 4. Użyj `/vanish gui`, aby otworzyć ustawienia.
 
