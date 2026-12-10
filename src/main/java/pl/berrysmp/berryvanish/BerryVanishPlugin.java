@@ -229,16 +229,17 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
                         "&8Zmiany działają od razu i nie zapisują się do configu.")));
 
         VanishOptions options = getOptions(player);
-        boolean pickupAllowed = !options.blockItemPickup();
-        boolean breakAllowed = !options.blockBlockBreak();
-        boolean placeAllowed = !options.blockBlockPlace();
 
         inventory.setItem(10, createToggleItem(
-                Material.HOPPER, "&fPodnoszenie itemów", pickupAllowed));
+                Material.HOPPER, "&fPodnoszenie itemów", !options.blockItemPickup()));
+        inventory.setItem(11, createToggleItem(
+                Material.FEATHER, "&fWyrzucanie itemów", !options.blockItemDrop()));
         inventory.setItem(13, createToggleItem(
-                Material.DIAMOND_PICKAXE, "&fNiszczenie bloków", breakAllowed));
+                Material.DIAMOND_PICKAXE, "&fNiszczenie bloków", !options.blockBlockBreak()));
+        inventory.setItem(15, createToggleItem(
+                Material.OAK_PLANKS, "&fStawianie bloków", !options.blockBlockPlace()));
         inventory.setItem(16, createToggleItem(
-                Material.OAK_PLANKS, "&fStawianie bloków", placeAllowed));
+                Material.IRON_SWORD, "&fBicie graczy", !options.blockPlayerDamage()));
         inventory.setItem(22, createMenuItem(
                 Material.BARRIER, "&cZamknij", List.of("&7Kliknij, aby zamknąć menu.")));
 
@@ -267,8 +268,11 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
             boolean legacyBlockInteractions = getConfig().getBoolean("settings.block-interactions", true);
             return new VanishOptions(
                     getConfig().getBoolean("settings.block-item-pickup", true),
+                    getConfig().getBoolean("settings.block-item-drop", true),
                     getConfig().getBoolean("settings.block-block-break", legacyBlockInteractions),
-                    getConfig().getBoolean("settings.block-block-place", legacyBlockInteractions)
+                    getConfig().getBoolean("settings.block-block-place", legacyBlockInteractions),
+                    getConfig().getBoolean("settings.block-player-damage",
+                            getConfig().getBoolean("settings.block-damage", true))
             );
         });
     }
@@ -278,12 +282,16 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
         // Zmiany działają od razu, nie zapisują się do config.yml i nie wpływają na innych.
         VanishOptions current = getOptions(player);
         VanishOptions updated = switch (slot) {
-            case 10 -> new VanishOptions(!current.blockItemPickup(),
-                    current.blockBlockBreak(), current.blockBlockPlace());
-            case 13 -> new VanishOptions(current.blockItemPickup(),
-                    !current.blockBlockBreak(), current.blockBlockPlace());
-            case 16 -> new VanishOptions(current.blockItemPickup(),
-                    current.blockBlockBreak(), !current.blockBlockPlace());
+            case 10 -> new VanishOptions(!current.blockItemPickup(), current.blockItemDrop(),
+                    current.blockBlockBreak(), current.blockBlockPlace(), current.blockPlayerDamage());
+            case 11 -> new VanishOptions(current.blockItemPickup(), !current.blockItemDrop(),
+                    current.blockBlockBreak(), current.blockBlockPlace(), current.blockPlayerDamage());
+            case 13 -> new VanishOptions(current.blockItemPickup(), current.blockItemDrop(),
+                    !current.blockBlockBreak(), current.blockBlockPlace(), current.blockPlayerDamage());
+            case 15 -> new VanishOptions(current.blockItemPickup(), current.blockItemDrop(),
+                    current.blockBlockBreak(), !current.blockBlockPlace(), current.blockPlayerDamage());
+            case 16 -> new VanishOptions(current.blockItemPickup(), current.blockItemDrop(),
+                    current.blockBlockBreak(), current.blockBlockPlace(), !current.blockPlayerDamage());
             default -> current;
         };
         playerOptions.put(player.getUniqueId(), updated);
@@ -305,7 +313,7 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
         }
 
         switch (event.getRawSlot()) {
-            case 10, 13, 16 -> toggleSetting(player, event.getRawSlot());
+            case 10, 11, 13, 15, 16 -> toggleSetting(player, event.getRawSlot());
             case 22 -> player.closeInventory();
             default -> {
                 // Pozostałe sloty są tylko dekoracją menu.
@@ -372,10 +380,10 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
 
     @EventHandler(ignoreCancelled = true)
     public void onDrop(PlayerDropItemEvent event) {
-        if (isVanished(event.getPlayer())
-                && getConfig().getBoolean("settings.block-item-drop", true)) {
+        Player player = event.getPlayer();
+        if (isVanished(player) && getOptions(player).blockItemDrop()) {
             event.setCancelled(true);
-            send(event.getPlayer(), "blocked-action");
+            send(player, "blocked-action");
         }
     }
 
@@ -429,10 +437,19 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
 
     @EventHandler(ignoreCancelled = true)
     public void onDamage(EntityDamageByEntityEvent event) {
-        if (!getConfig().getBoolean("settings.block-damage", true)) return;
-
         Player attacker = getAttackingPlayer(event.getDamager());
-        if (attacker != null && isVanished(attacker)) {
+        if (attacker == null || !isVanished(attacker)) return;
+
+        if (event.getEntity() instanceof Player) {
+            // Bicie graczy jest ustawiane osobno dla każdego administratora w GUI.
+            if (getOptions(attacker).blockPlayerDamage()) {
+                event.setCancelled(true);
+            }
+            return;
+        }
+
+        // Zachowaj dotychczasowe zachowanie dla obrażeń zadawanych mobom i innym encjom.
+        if (getConfig().getBoolean("settings.block-damage", true)) {
             event.setCancelled(true);
         }
     }
@@ -487,7 +504,13 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
         return ChatColor.translateAlternateColorCodes('&', message == null ? "" : message);
     }
 
-    private record VanishOptions(boolean blockItemPickup, boolean blockBlockBreak, boolean blockBlockPlace) {
+    private record VanishOptions(
+            boolean blockItemPickup,
+            boolean blockItemDrop,
+            boolean blockBlockBreak,
+            boolean blockBlockPlace,
+            boolean blockPlayerDamage
+    ) {
     }
 
     private static final class SettingsMenuHolder implements InventoryHolder {
