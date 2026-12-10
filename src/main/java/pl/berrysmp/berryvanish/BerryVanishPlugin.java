@@ -36,6 +36,7 @@ import org.bukkit.projectiles.ProjectileSource;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -46,12 +47,8 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
     private static final String GUI_PERMISSION = "berryvanish.gui";
 
     private final Set<UUID> vanishedPlayers = ConcurrentHashMap.newKeySet();
+    private final Map<UUID, VanishOptions> playerOptions = new ConcurrentHashMap<>();
     private volatile boolean allowVanishedChat = true;
-
-    // These are live runtime switches. GUI clicks never write them to config.yml.
-    private volatile boolean blockItemPickup = true;
-    private volatile boolean blockBlockBreak = true;
-    private volatile boolean blockBlockPlace = true;
 
     @Override
     public void onEnable() {
@@ -227,13 +224,14 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
         inventory.setItem(4, createMenuItem(
                 Material.BOOK,
                 "&bUstawienia Vanisha",
-                List.of("&7Kliknij przełącznik, aby zmienić opcję.",
-                        "&7Zmiany działają od razu w grze.",
-                        "&8Resetują się po restarcie pluginu.")));
+                List.of("&7Ustawienia dotyczą tylko Ciebie.",
+                        "&7Inni administratorzy mają własne opcje.",
+                        "&8Zmiany działają od razu i nie zapisują się do configu.")));
 
-        boolean pickupAllowed = !blockItemPickup;
-        boolean breakAllowed = !blockBlockBreak;
-        boolean placeAllowed = !blockBlockPlace;
+        VanishOptions options = getOptions(player);
+        boolean pickupAllowed = !options.blockItemPickup();
+        boolean breakAllowed = !options.blockBlockBreak();
+        boolean placeAllowed = !options.blockBlockPlace();
 
         inventory.setItem(10, createToggleItem(
                 Material.HOPPER, "&fPodnoszenie itemów", pickupAllowed));
@@ -264,17 +262,31 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
         return item;
     }
 
+    private VanishOptions getOptions(Player player) {
+        return playerOptions.computeIfAbsent(player.getUniqueId(), uuid -> {
+            boolean legacyBlockInteractions = getConfig().getBoolean("settings.block-interactions", true);
+            return new VanishOptions(
+                    getConfig().getBoolean("settings.block-item-pickup", true),
+                    getConfig().getBoolean("settings.block-block-break", legacyBlockInteractions),
+                    getConfig().getBoolean("settings.block-block-place", legacyBlockInteractions)
+            );
+        });
+    }
+
     private void toggleSetting(Player player, int slot) {
-        // Ustawienia są globalne dla serwera i zmieniają zachowanie natychmiast.
-        // Celowo nie używamy set() ani saveConfig(): GUI nie modyfikuje config.yml.
-        switch (slot) {
-            case 10 -> blockItemPickup = !blockItemPickup;
-            case 13 -> blockBlockBreak = !blockBlockBreak;
-            case 16 -> blockBlockPlace = !blockBlockPlace;
-            default -> {
-                return;
-            }
-        }
+        // Każdy administrator ma osobny zestaw opcji przypisany do UUID.
+        // Zmiany działają od razu, nie zapisują się do config.yml i nie wpływają na innych.
+        VanishOptions current = getOptions(player);
+        VanishOptions updated = switch (slot) {
+            case 10 -> new VanishOptions(!current.blockItemPickup(),
+                    current.blockBlockBreak(), current.blockBlockPlace());
+            case 13 -> new VanishOptions(current.blockItemPickup(),
+                    !current.blockBlockBreak(), current.blockBlockPlace());
+            case 16 -> new VanishOptions(current.blockItemPickup(),
+                    current.blockBlockBreak(), !current.blockBlockPlace());
+            default -> current;
+        };
+        playerOptions.put(player.getUniqueId(), updated);
         openSettingsGui(player);
     }
 
@@ -353,7 +365,7 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
     @EventHandler(ignoreCancelled = true)
     public void onPickup(EntityPickupItemEvent event) {
         if (event.getEntity() instanceof Player player && isVanished(player)
-                && blockItemPickup) {
+                && getOptions(player).blockItemPickup()) {
             event.setCancelled(true);
         }
     }
@@ -385,7 +397,7 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
         if (event.getAction() == Action.RIGHT_CLICK_BLOCK
                 && event.getItem() != null
                 && event.getItem().getType().isBlock()) {
-            if (!blockBlockPlace) {
+            if (!getOptions(player).blockBlockPlace()) {
                 return;
             }
         }
@@ -403,14 +415,14 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
 
     @EventHandler(ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {
-        if (isVanished(event.getPlayer()) && blockBlockBreak) {
+        if (isVanished(event.getPlayer()) && getOptions(event.getPlayer()).blockBlockBreak()) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onBlockPlace(BlockPlaceEvent event) {
-        if (isVanished(event.getPlayer()) && blockBlockPlace) {
+        if (isVanished(event.getPlayer()) && getOptions(event.getPlayer()).blockBlockPlace()) {
             event.setCancelled(true);
         }
     }
@@ -450,13 +462,6 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
 
     private void refreshCachedSettings() {
         allowVanishedChat = getConfig().getBoolean("settings.allow-chat", true);
-
-        // Values are loaded from config only when the plugin starts or /vanish reload is used.
-        // Changes made in the GUI are kept in memory and do not get saved to config.yml.
-        blockItemPickup = getConfig().getBoolean("settings.block-item-pickup", true);
-        boolean legacyBlockInteractions = getConfig().getBoolean("settings.block-interactions", true);
-        blockBlockBreak = getConfig().getBoolean("settings.block-block-break", legacyBlockInteractions);
-        blockBlockPlace = getConfig().getBoolean("settings.block-block-place", legacyBlockInteractions);
     }
 
     private boolean hasPermission(CommandSender sender, String permission) {
@@ -480,6 +485,9 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
 
     private String color(String message) {
         return ChatColor.translateAlternateColorCodes('&', message == null ? "" : message);
+    }
+
+    private record VanishOptions(boolean blockItemPickup, boolean blockBlockBreak, boolean blockBlockPlace) {
     }
 
     private static final class SettingsMenuHolder implements InventoryHolder {
