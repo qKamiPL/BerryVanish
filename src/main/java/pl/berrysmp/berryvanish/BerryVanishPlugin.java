@@ -332,8 +332,10 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
     public void onJoin(PlayerJoinEvent event) {
         Player joining = event.getPlayer();
 
-        // Gracze z berryvanish.join automatycznie dołączają w trybie vanish.
-        if (joining.hasPermission("berryvanish.join")) {
+        // Automatyczny vanish po wejściu jest opcjonalny i domyślnie wyłączony.
+        // Samo uprawnienie berryvanish.join nie aktywuje już vanisha bez ustawienia w configu.
+        if (getConfig().getBoolean("settings.auto-vanish-on-join", false)
+                && joining.hasPermission("berryvanish.join")) {
             vanishedPlayers.add(joining.getUniqueId());
             event.setJoinMessage(null);
         }

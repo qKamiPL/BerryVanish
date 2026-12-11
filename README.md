@@ -1,4 +1,4 @@
-# BerryVanish 1.4.0
+# BerryVanish 1.4.1
 
 Plugin typu vanish dla **Paper 1.21.11**. To autorski plugin inspirowany typowymi funkcjami serwerów SMP; nie jest kopią prywatnego kodu BananSMP.
 
@@ -16,7 +16,7 @@ Plugin typu vanish dla **Paper 1.21.11**. To autorski plugin inspirowany typowym
 - Gracze bez `berryvanish.see` nie widzą ukrytej osoby ani na świecie, ani na liście TAB.
 - Osoby z `berryvanish.see` nadal widzą administratora na vanishu.
 - Nowi gracze dołączający do serwera również nie widzą osób na vanishu.
-- Uprawnienie `berryvanish.join` pozwala administratorowi automatycznie dołączać na vanishu bez komunikatu wejścia.
+- Uprawnienie `berryvanish.join` pozwala na automatyczny vanish po wejściu tylko wtedy, gdy `settings.auto-vanish-on-join: true` jest ustawione w configu. Domyślnie opcja jest wyłączona, więc każdy dołącza normalnie.
 - Ciche wyjście z serwera, blokowanie wyrzucania itemów, interakcji i zadawania obrażeń (ustawienia można zmienić w configu).
 - Wiadomości i ustawienia są konfigurowalne.
 
@@ -33,14 +33,14 @@ Plugin typu vanish dla **Paper 1.21.11**. To autorski plugin inspirowany typowym
 
 ## Budowanie pliku JAR
 
-Projekt buduje się automatycznie przez GitHub Actions. Po udanym buildzie pobierz artifact `BerryVanish-1.4.0` z zakładki **Actions**.
+Projekt buduje się automatycznie przez GitHub Actions. Po udanym buildzie pobierz artifact `BerryVanish-1.4.1` z zakładki **Actions**.
 
-Gotowy plik znajdziesz lokalnie w `target/BerryVanish-1.4.0.jar`.
+Gotowy plik znajdziesz lokalnie w `target/BerryVanish-1.4.1.jar`.
 
 ## Instalacja
 
 1. Wyłącz serwer Paper 1.21.11.
-2. Wgraj `BerryVanish-1.4.0.jar` do folderu `plugins`.
+2. Wgraj `BerryVanish-1.4.1.jar` do folderu `plugins`.
 3. Uruchom serwer.
 4. Użyj `/vanish gui`, aby otworzyć ustawienia.
 

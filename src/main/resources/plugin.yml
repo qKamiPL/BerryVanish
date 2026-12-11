@@ -1,5 +1,5 @@
 name: BerryVanish
-version: 1.4.0
+version: 1.4.1
 main: pl.berrysmp.berryvanish.BerryVanishPlugin
 api-version: '1.21.11'
 author: BerrySMP
@@ -26,7 +26,7 @@ permissions:
     description: Pozwala otwierać i zmieniać ustawienia w GUI BerryVanish.
     default: op
   berryvanish.join:
-    description: Automatycznie włącza vanish po dołączeniu na serwer.
+    description: Pozwala na automatyczny vanish po wejściu, gdy settings.auto-vanish-on-join jest włączone.
     default: false
   berryvanish.reload:
     description: Pozwala przeładować konfigurację pluginu.

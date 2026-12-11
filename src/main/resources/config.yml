@@ -1,4 +1,7 @@
 settings:
+  # Automatycznie włączaj vanish po wejściu tylko graczom z berryvanish.join.
+  # Domyślnie false, aby administrator nie dołączał przypadkiem niewidoczny.
+  auto-vanish-on-join: false
   # Czy gracz na vanishu może podnosić przedmioty?
   block-item-pickup: true
   # Czy gracz na vanishu może wyrzucać przedmioty?
