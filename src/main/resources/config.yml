@@ -2,6 +2,10 @@ settings:
   # Automatycznie włączaj vanish po wejściu tylko graczom z berryvanish.join.
   # Domyślnie false, aby administrator nie dołączał przypadkiem niewidoczny.
   auto-vanish-on-join: false
+  # Pokazuj status vanisha na action barze, gdy jest aktywny.
+  actionbar-enabled: true
+  # Odświeżanie action bara w tickach (20 = 1 sekunda).
+  actionbar-interval-ticks: 20
   # Czy gracz na vanishu może podnosić przedmioty?
   block-item-pickup: true
   # Czy gracz na vanishu może wyrzucać przedmioty?
@@ -33,3 +37,4 @@ messages:
   list-header: '&bGracze na vanishu: &f{players}'
   reloaded: '&aKonfiguracja została przeładowana.'
   blocked-action: '&cNie możesz tego robić podczas vanishu.'
+  actionbar-vanished: '&a● JESTEŚ NIEWIDOCZNY'

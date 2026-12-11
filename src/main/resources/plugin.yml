@@ -1,5 +1,5 @@
 name: BerryVanish
-version: 1.4.1
+version: 1.4.2
 main: pl.berrysmp.berryvanish.BerryVanishPlugin
 api-version: '1.21.11'
 author: BerrySMP

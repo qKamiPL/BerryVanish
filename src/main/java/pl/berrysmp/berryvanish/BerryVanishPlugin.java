@@ -31,6 +31,8 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.projectiles.ProjectileSource;
 
 import java.util.ArrayList;
@@ -64,6 +66,18 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
 
         getCommand("vanish").setExecutor(this);
         getCommand("vanish").setTabCompleter(this);
+
+        long actionBarInterval = Math.max(1L,
+                getConfig().getLong("settings.actionbar-interval-ticks", 20L));
+        Bukkit.getScheduler().runTaskTimer(this, () -> {
+            if (!getConfig().getBoolean("settings.actionbar-enabled", true)) {
+                return;
+            }
+            for (Player vanished : getVanishedPlayers()) {
+                sendVanishActionBar(vanished);
+            }
+        }, 1L, actionBarInterval);
+
         getLogger().info("BerryVanish został włączony.");
     }
 
@@ -76,6 +90,9 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
                     viewer.showPlayer(this, target);
                 }
             }
+        }
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            player.sendActionBar(Component.empty());
         }
         vanishedPlayers.clear();
     }
@@ -199,8 +216,12 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
                 }
             }
             if (notifyTarget) send(target, "enabled");
+            if (getConfig().getBoolean("settings.actionbar-enabled", true)) {
+                sendVanishActionBar(target);
+            }
         } else {
             vanishedPlayers.remove(target.getUniqueId());
+            target.sendActionBar(Component.empty());
             for (Player viewer : Bukkit.getOnlinePlayers()) {
                 if (!viewer.getUniqueId().equals(target.getUniqueId())) {
                     viewer.showPlayer(this, target);
@@ -208,6 +229,15 @@ public final class BerryVanishPlugin extends JavaPlugin implements Listener, Com
             }
             if (notifyTarget) send(target, "disabled");
         }
+    }
+
+    private void sendVanishActionBar(Player player) {
+        if (player == null || !player.isOnline() || !isVanished(player)) {
+            return;
+        }
+        String message = getConfig().getString(
+                "messages.actionbar-vanished", "&a● JESTEŚ NIEWIDOCZNY");
+        player.sendActionBar(LegacyComponentSerializer.legacyAmpersand().deserialize(message));
     }
 
     private void openSettingsGui(Player player) {
